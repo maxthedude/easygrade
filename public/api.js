@@ -1,0 +1,67 @@
+async function anfrage(methode, pfad, body) {
+  const res = await fetch(pfad, {
+    method: methode,
+    headers: body !== undefined ? { 'content-type': 'application/json' } : {},
+    body: body !== undefined ? JSON.stringify(body) : undefined,
+  });
+  if (res.status === 204) return null;
+  let daten = null;
+  try { daten = await res.json(); } catch { /* leere Antwort */ }
+  if (!res.ok) throw new Error(daten?.fehler ?? 'Unbekannter Fehler.');
+  return daten;
+}
+
+export const api = {
+  datenordner: () => anfrage('GET', '/api/datenordner'),
+  waehleOrdner: () => anfrage('POST', '/api/datenordner/dialog', {}),
+  pruefeDatenordner: (pfad) => anfrage('POST', '/api/datenordner/pruefen', { pfad }),
+  wechsleDatenordner: (daten) => anfrage('POST', '/api/datenordner', daten),
+  klassen: (archiviert) => anfrage('GET', `/api/klassen${archiviert === undefined ? '' : `?archiviert=${archiviert}`}`),
+  neueKlasse: (name) => anfrage('POST', '/api/klassen', { name }),
+  aendereKlasse: (id, aenderung) => anfrage('PATCH', `/api/klassen/${id}`, aenderung),
+  loescheKlasse: (id) => anfrage('DELETE', `/api/klassen/${id}`),
+  uebernehmeKlasse: (klasseId, daten) => anfrage('POST', `/api/klassen/${klasseId}/uebernehmen`, daten),
+  schueler: (klasseId) => anfrage('GET', `/api/klassen/${klasseId}/schueler`),
+  importVorschau: (klasseId, csv, kopfzeileOptional = false) => anfrage('POST', `/api/klassen/${klasseId}/import/vorschau`, { csv, kopfzeileOptional }),
+  importiere: (klasseId, csv, kopfzeileOptional = false) => anfrage('POST', `/api/klassen/${klasseId}/import`, { csv, kopfzeileOptional }),
+  loescheSchueler: (id) => anfrage('DELETE', `/api/schueler/${id}`),
+  mitarbeitHinzu: (daten) => anfrage('POST', '/api/mitarbeit', daten),
+  mitarbeitRueckgaengig: () => anfrage('POST', '/api/mitarbeit/rueckgaengig', {}),
+  mitarbeitListe: (schuelerId) => anfrage('GET', `/api/schueler/${schuelerId}/mitarbeit`),
+  mitarbeitSummen: (klasseId) => anfrage('GET', `/api/klassen/${klasseId}/mitarbeit`),
+  noten: (klasseId) => anfrage('GET', `/api/klassen/${klasseId}/noten`),
+  neueLeistung: (klasseId, daten) => anfrage('POST', `/api/klassen/${klasseId}/leistungen`, daten),
+  setzeNote: (daten) => anfrage('PUT', '/api/noten', daten),
+  jahresuebersicht: (klasseId) => anfrage('GET', `/api/klassen/${klasseId}/jahresuebersicht`),
+  notenvorschlag: (klasseId, stichtag) => anfrage('GET', `/api/klassen/${klasseId}/notenvorschlag${stichtag ? `?stichtag=${encodeURIComponent(stichtag)}` : ''}`),
+  loescheLeistung: (lfId) => anfrage('DELETE', `/api/leistungen/${lfId}`),
+  punkteUebersicht: (lfId) => anfrage('GET', `/api/leistungen/${lfId}/punkte`),
+  auswertung: (lfId) => anfrage('GET', `/api/leistungen/${lfId}/auswertung`),
+  neueAufgabe: (lfId, daten) => anfrage('POST', `/api/leistungen/${lfId}/aufgaben`, daten),
+  aendereAufgabe: (id, daten) => anfrage('PATCH', `/api/aufgaben/${id}`, daten),
+  loescheAufgabe: (id) => anfrage('DELETE', `/api/aufgaben/${id}`),
+  ordneAufgaben: (lfId, ids) => anfrage('PUT', `/api/leistungen/${lfId}/aufgaben/reihenfolge`, { ids }),
+  uebernehmeAufgaben: (lfId, vonLeistungId) => anfrage('POST', `/api/leistungen/${lfId}/aufgaben/uebernehmen`, { vonLeistungId }),
+  setzePunkte: (daten) => anfrage('PUT', '/api/punkte', daten),
+  setzeFehlt: (daten) => anfrage('PUT', '/api/fehlt', daten),
+  setzeSchluessel: (lfId, grenzen) => anfrage('PUT', `/api/leistungen/${lfId}/schluessel`, { grenzen }),
+  schluesselAutomatisch: (lfId) => anfrage('POST', `/api/leistungen/${lfId}/schluessel/automatisch`, {}),
+  wendeVorlageAn: (lfId, vorlageId) => anfrage('POST', `/api/leistungen/${lfId}/schluessel/vorlage`, { vorlageId }),
+  vorlagen: () => anfrage('GET', '/api/vorlagen'),
+  neueVorlage: (daten) => anfrage('POST', '/api/vorlagen', daten),
+  aendereVorlage: (id, daten) => anfrage('PUT', `/api/vorlagen/${id}`, daten),
+  setzeStandardVorlage: (id) => anfrage('POST', `/api/vorlagen/${id}/standard`, {}),
+  loescheVorlage: (id) => anfrage('DELETE', `/api/vorlagen/${id}`),
+  unterschriften: (lfId) => anfrage('GET', `/api/leistungen/${lfId}/unterschriften`),
+  setzeAusgeteilt: (lfId, datum) => anfrage('PUT', `/api/leistungen/${lfId}/ausgeteilt`, { datum }),
+  setzeUnterschrift: (daten) => anfrage('PUT', '/api/unterschrift', daten),
+  fruehwarnungen: (klasseId) => anfrage('GET', `/api/klassen/${klasseId}/fruehwarnungen`),
+  neueFruehwarnungen: (klasseId, daten) => anfrage('POST', `/api/klassen/${klasseId}/fruehwarnungen`, daten),
+  neueFruehwarnung: (daten) => anfrage('POST', '/api/fruehwarnungen', daten),
+  aendereFruehwarnung: (id, daten) => anfrage('PATCH', `/api/fruehwarnungen/${id}`, daten),
+  loescheFruehwarnung: (id) => anfrage('DELETE', `/api/fruehwarnungen/${id}`),
+  einstellungen: () => anfrage('GET', '/api/einstellungen'),
+  speichereEinstellungen: (daten) => anfrage('PUT', '/api/einstellungen', daten),
+  loeschvorschlaege: () => anfrage('GET', '/api/loeschvorschlaege'),
+  stelleWiederHer: (sicherung) => anfrage('POST', '/api/sicherung/wiederherstellen', sicherung),
+};

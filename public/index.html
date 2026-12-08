@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>EasyGrade</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="appbar">
+    <div class="appbar-zeile">
+      <div class="marke">
+        <svg class="logo" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
+          <rect width="32" height="32" rx="9" fill="currentColor"/>
+          <path d="M9 17l5 5 9-12" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="markenname">Easy<span>Grade</span></span>
+      </div>
+      <label class="klassenwahl">
+        <span class="sr">Klasse wählen</span>
+        <select id="klasse-auswahl" aria-label="Klasse wählen"></select>
+      </label>
+      <button type="button" id="klasse-neu" class="primaer">+ Neue Klasse</button>
+      <details class="menue" id="klassenmenue">
+        <summary>Klasse verwalten</summary>
+        <div class="menue-liste">
+          <button type="button" id="klasse-umbenennen">Umbenennen</button>
+          <button type="button" id="klasse-uebernehmen">Ins nächste Schuljahr übernehmen …</button>
+          <button type="button" id="klasse-archivieren">Archivieren</button>
+          <button type="button" id="klasse-loeschen" class="gefahr">Endgültig löschen</button>
+        </div>
+      </details>
+      <span class="hinweis-klein">Alt+1 … Alt+9 wechselt die Klasse</span>
+    </div>
+    <nav class="tabs" id="tabs" aria-label="Ansicht">
+      <button type="button" data-ansicht="heute">Mitarbeit</button>
+      <button type="button" data-ansicht="noten">Noten</button>
+      <button type="button" data-ansicht="vorschlag">Notenvorschlag</button>
+      <button type="button" data-ansicht="jahr">Jahresübersicht</button>
+      <button type="button" data-ansicht="fruehwarnung">Frühwarnung</button>
+      <button type="button" data-ansicht="schueler">Schüler</button>
+      <button type="button" data-ansicht="export">Export</button>
+      <button type="button" data-ansicht="archiv">Einstellungen</button>
+    </nav>
+  </header>
+  <div id="meldung" role="status" aria-live="polite"></div>
+  <main id="inhalt"></main>
+  <dialog id="dialog"></dialog>
+  <noscript>EasyGrade benötigt JavaScript.</noscript>
+</body>
+</html>

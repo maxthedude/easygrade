@@ -1,0 +1,20 @@
+{
+  "name": "easygrade",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Lokale Notenverwaltung für eine Lehrkraft",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch --watch-preserve-output src/server.js --dev-daten --no-browser",
+    "seed": "node src/seed-dev.js",
+    "test": "node --test \"test/**/*.test.js\""
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "dependencies": {
+    "better-sqlite3": "^13.2.0",
+    "express": "^5.3.0"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm test)",
+      "Bash(npm start)",
+      "Bash(node --test *)"
+    ],
+    "ask": [
+      "Bash(npm install *)",
+      "Bash(git push *)"
+    ],
+    "deny": [
+      "Read(~/Notenverwaltung-Daten/**)",
+      "Edit(~/Notenverwaltung-Daten/**)"
+    ]
+  },
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ -f package.json ] || exit 0; npm test 1>&2 || exit 2"
+          }
+        ]
+      }
+    ]
+  }
+}
