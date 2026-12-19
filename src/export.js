@@ -66,13 +66,14 @@ const TABELLEN = {
   fruehwarnungen: ['fruehwarnung', ['id', 'schueler_id', 'ausgeteilt_am', 'zurueck_am', 'notiz'], 'id', true],
   vorlagen: ['notenschluessel_vorlage', ['id', 'name', 'ist_standard', 'p1', 'm1', 'p2', 'm2', 'p3', 'm3', 'p4', 'm4'], 'id', true],
   mitarbeit: ['mitarbeit', ['id', 'schueler_id', 'datum', 'wert', 'notiz'], 'id'],
+  abwesenheiten: ['abwesenheit', ['schueler_id', 'datum'], 'schueler_id, datum', true],
   einstellungen: ['einstellung', ['schluessel', 'wert'], 'schluessel'],
 };
-const LOESCHREIHENFOLGE = ['unterschriften', 'fruehwarnungen', 'punkte', 'fehlt', 'mitarbeit', 'noten', 'aufgaben', 'leistungsfeststellungen', 'schueler', 'klassen', 'vorlagen', 'einstellungen'];
-const EINFUEGEREIHENFOLGE = ['klassen', 'schueler', 'leistungsfeststellungen', 'aufgaben', 'noten', 'punkte', 'fehlt', 'unterschriften', 'fruehwarnungen', 'vorlagen', 'mitarbeit', 'einstellungen'];
+const LOESCHREIHENFOLGE = ['abwesenheiten', 'unterschriften', 'fruehwarnungen', 'punkte', 'fehlt', 'mitarbeit', 'noten', 'aufgaben', 'leistungsfeststellungen', 'schueler', 'klassen', 'vorlagen', 'einstellungen'];
+const EINFUEGEREIHENFOLGE = ['klassen', 'schueler', 'leistungsfeststellungen', 'aufgaben', 'noten', 'punkte', 'fehlt', 'unterschriften', 'fruehwarnungen', 'vorlagen', 'mitarbeit', 'abwesenheiten', 'einstellungen'];
 const SPALTEN_STANDARD = { schluessel_auto: 1, quelle: 'manuell' }; // für Sicherungen aus älteren Versionen
-const SICHERUNG_VERSION = 3;
-const AKZEPTIERTE_VERSIONEN = [1, 2, 3];
+const SICHERUNG_VERSION = 4; // 4: Abwesenheiten
+const AKZEPTIERTE_VERSIONEN = [1, 2, 3, 4];
 
 export function erstelleSicherung(db) {
   const s = { version: SICHERUNG_VERSION, hinweis: EXPORT_HINWEIS };
@@ -142,6 +143,7 @@ export function auskunftSchueler(db, schuelerId) {
        WHERE u.schueler_id = ? ORDER BY l.datum, l.id`,
     )
     .all(schuelerId);
+  const abwesenheiten = db.prepare('SELECT datum FROM abwesenheit WHERE schueler_id = ? ORDER BY datum').all(schuelerId).map((r) => r.datum);
   const fruehwarnungen = db
     .prepare('SELECT ausgeteilt_am AS ausgeteiltAm, zurueck_am AS zurueckAm, notiz FROM fruehwarnung WHERE schueler_id = ? ORDER BY ausgeteilt_am, id')
     .all(schuelerId);
@@ -156,6 +158,7 @@ export function auskunftSchueler(db, schuelerId) {
     unterschriften,
     fruehwarnungen,
     mitarbeit,
+    abwesenheiten,
   };
 }
 
@@ -203,6 +206,7 @@ ${zeilenFruehwarnungen ? `<h2>Frühwarnungen</h2>
 <table><tr><th>Ausgeteilt</th><th>Unterschrieben zurück</th><th>Notiz</th></tr>${zeilenFruehwarnungen}</table>` : ''}
 <h2>Stundenmitarbeit</h2>
 <table><tr><th>Datum</th><th>Wert</th><th>Notiz</th></tr>${zeilenMitarbeit}</table>
+${a.abwesenheiten?.length ? `<h2>Abwesend</h2><p>${a.abwesenheiten.map((d) => esc(zuDeutschemDatum(d))).join(', ')}</p>` : ''}
 <p>${esc(EXPORT_HINWEIS)}</p>
 </body></html>
 `;

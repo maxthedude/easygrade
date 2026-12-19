@@ -193,7 +193,7 @@ test('API: kompletter Ablauf Klasse → Import → Mitarbeit → Noten → Expor
   assert.match(csvExport.headers['content-disposition'], /attachment/);
 
   const sicherung = await anfrage('/api/sicherung');
-  assert.equal(sicherung.json.version, 3);
+  assert.equal(sicherung.json.version, 4);
   const auskunftHtml = await anfrage(`/api/schueler/${a.id}/auskunft.html`);
   assert.match(auskunftHtml.headers['content-type'], /text\/html/);
   assert.match(auskunftHtml.headers['content-security-policy'], /default-src 'none'/);

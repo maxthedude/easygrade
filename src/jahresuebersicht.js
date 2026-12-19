@@ -45,7 +45,7 @@ export function setzeJahreseinstellung(db, { halbjahrBis, anteil1 } = {}) {
   if (anteil1 !== undefined) schreibe(db, KEY_ANTEIL, String(anteil1));
 }
 
-const tagDanach = (iso) => new Date(Date.parse(`${iso}T00:00:00Z`) + 86400000).toISOString().slice(0, 10);
+export const tagDanach = (iso) => new Date(Date.parse(`${iso}T00:00:00Z`) + 86400000).toISOString().slice(0, 10);
 
 function gesamtnote(w1, w2, anteil1) {
   if (w1 === null && w2 === null) return { wert: null, note: null, basis: null };

@@ -22,6 +22,7 @@ export function fuegeMitarbeitHinzu(db, { schuelerId, wert, datum = heuteIso(), 
   if (!MITARBEIT_WERTE.includes(wert)) throw new EingabeFehler('Ungültiger Wert für Mitarbeit (erlaubt: + ~ –).');
   pruefeDatum(datum);
   if (!db.prepare('SELECT 1 FROM schueler WHERE id = ?').get(schuelerId)) throw new EingabeFehler('Schüler nicht gefunden.');
+  if (istAbwesend(db, schuelerId, datum)) throw new EingabeFehler('An diesem Tag als abwesend markiert. Zuerst „abwesend“ aufheben.');
   return Number(
     db.prepare('INSERT INTO mitarbeit (schueler_id, datum, wert, notiz) VALUES (?, ?, ?, ?)').run(schuelerId, datum, wert, text(notiz)).lastInsertRowid,
   );
@@ -49,6 +50,32 @@ export function mitarbeitSumme(db, schuelerId) {
     summe[r.wert] = r.c;
   }
   return summe;
+}
+
+// --- Abwesenheit ----------------------------------------------------------------
+
+const istAbwesend = (db, schuelerId, datum) => !!db.prepare('SELECT 1 FROM abwesenheit WHERE schueler_id = ? AND datum = ?').get(schuelerId, datum);
+
+/** Markiert einen Schüler an einem Tag als abwesend (abwesend = true) oder hebt die Markierung auf. */
+export function setzeAbwesend(db, { schuelerId, datum, abwesend }) {
+  pruefeDatum(datum);
+  if (typeof abwesend !== 'boolean') throw new EingabeFehler('Angabe „abwesend“ fehlt (true oder false).');
+  if (!db.prepare('SELECT 1 FROM schueler WHERE id = ?').get(schuelerId)) throw new EingabeFehler('Schüler nicht gefunden.');
+  if (abwesend) db.prepare('INSERT OR IGNORE INTO abwesenheit (schueler_id, datum) VALUES (?, ?)').run(schuelerId, datum);
+  else db.prepare('DELETE FROM abwesenheit WHERE schueler_id = ? AND datum = ?').run(schuelerId, datum);
+}
+
+/** IDs der Schüler der Klasse, die an diesem Tag abwesend sind. */
+export function abwesendAm(db, klasseId, datum) {
+  pruefeDatum(datum);
+  return db.prepare(
+    `SELECT a.schueler_id FROM abwesenheit a JOIN schueler s ON s.id = a.schueler_id
+     WHERE s.klasse_id = ? AND a.datum = ? ORDER BY a.schueler_id`,
+  ).all(klasseId, datum).map((r) => r.schueler_id);
+}
+
+export function listeAbwesenheiten(db, schuelerId) {
+  return db.prepare('SELECT datum FROM abwesenheit WHERE schueler_id = ? ORDER BY datum').all(schuelerId).map((r) => r.datum);
 }
 
 // --- Leistungsfeststellungen & Noten -------------------------------------------

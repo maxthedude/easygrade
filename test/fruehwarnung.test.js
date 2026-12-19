@@ -150,7 +150,7 @@ test('Sicherung: Frühwarnungen, Austeilungsdatum und Unterschriften werden voll
   setzeUnterschrift(db, { leistungsfeststellungId: lf, schuelerId: a.id, zurueckAm: '2026-11-18' });
   legeFruehwarnungAn(db, { schuelerId: a.id, ausgeteiltAm: '2026-11-20', zurueckAm: '2026-11-22', notiz: 'n' });
   const s = erstelleSicherung(db);
-  assert.equal(s.version, 3);
+  assert.equal(s.version, 4);
   const ziel = openDb(':memory:');
   stelleWiederHer(ziel, JSON.parse(JSON.stringify(s)));
   assert.deepEqual(erstelleSicherung(ziel), s);

@@ -1,6 +1,7 @@
 import { h, leeren, meldung, deDatum, vollerName } from './dom.js';
 import { api } from './api.js';
 import { renderHeute } from './views/heute.js';
+import { renderMitarbeitUebersicht } from './views/mitarbeit-uebersicht.js';
 import { renderNoten } from './views/noten.js';
 import { renderLeistung } from './views/leistung.js';
 import { renderVorschlag } from './views/vorschlag.js';
@@ -11,7 +12,7 @@ import { renderExport } from './views/export.js';
 import { renderArchiv } from './views/archiv.js';
 import { zeigeUebernahme } from './views/uebernahme.js';
 
-const ANSICHTEN = { heute: renderHeute, noten: renderNoten, vorschlag: renderVorschlag, jahr: renderJahr, fruehwarnung: renderFruehwarnung, schueler: renderSchueler, export: renderExport, archiv: renderArchiv };
+const ANSICHTEN = { heute: renderHeute, stunden: renderMitarbeitUebersicht, noten: renderNoten, vorschlag: renderVorschlag, jahr: renderJahr, fruehwarnung: renderFruehwarnung, schueler: renderSchueler, export: renderExport, archiv: renderArchiv };
 
 /** Adresse → Ansicht. #noten/leistung-3 (auch alt: #leistung-3) öffnet eine Leistungsfeststellung. */
 function leseRoute() {
@@ -31,6 +32,8 @@ const ctx = {
   klasseId: null,
   ansicht: leseRoute().ansicht,
   rueckgaengig: null,
+  mitarbeitDatum: null, // aus der Übersicht gewählter Tag zum Nachtragen
+  mitarbeitZeitraum: null,
   zeigeSchueler,
   zeigeLeistung: (id) => gehe(`#noten/leistung-${id}`),
   geheZu: (ansicht) => gehe(`#${ansicht}`),
@@ -45,8 +48,9 @@ const dialog = document.getElementById('dialog');
 async function zeige() {
   const route = leseRoute();
   ctx.ansicht = route.ansicht;
+  const reiter = ctx.ansicht === 'stunden' ? 'heute' : ctx.ansicht; // Übersicht gehört zum Reiter „Mitarbeit“
   for (const b of document.querySelectorAll('#tabs button')) {
-    b.setAttribute('aria-current', String(b.dataset.ansicht === ctx.ansicht));
+    b.setAttribute('aria-current', String(b.dataset.ansicht === reiter));
   }
   try {
     if (route.leistungId && ctx.klasseId) await renderLeistung(inhalt, ctx, route.leistungId);
@@ -146,7 +150,7 @@ document.addEventListener('keydown', (e) => {
 // Übersicht pro Schüler (Noten, Mitarbeit, Auskunft, Löschen)
 async function zeigeSchueler(s) {
   try {
-    const [mitarbeit, tabelle, fws] = await Promise.all([api.mitarbeitListe(s.id), api.noten(ctx.klasseId), api.fruehwarnungen(ctx.klasseId)]);
+    const [mitarbeit, tabelle, fws, abwesend] = await Promise.all([api.mitarbeitListe(s.id), api.noten(ctx.klasseId), api.fruehwarnungen(ctx.klasseId), api.abwesenheitSchueler(s.id)]);
     const eigeneFw = fws.filter((f) => f.schuelerId === s.id);
     const eigene = tabelle.schueler.find((x) => x.id === s.id);
     leeren(dialog).append(
@@ -163,6 +167,8 @@ async function zeigeSchueler(s) {
       h('h3', {}, `Stundenmitarbeit (${mitarbeit.length})`),
       mitarbeit.length === 0 ? h('p', {}, 'Keine Einträge.') : h('table', {},
         h('tbody', {}, mitarbeit.map((m) => h('tr', {}, h('td', {}, deDatum(m.datum)), h('td', {}, m.wert), h('td', {}, m.notiz ?? ''))))),
+      h('h3', {}, `Abwesend (${abwesend.length})`),
+      abwesend.length === 0 ? h('p', {}, 'Keine Abwesenheiten.') : h('p', {}, abwesend.map(deDatum).join(', ')),
       h('p', {},
         h('a', { href: `/api/schueler/${s.id}/auskunft.html`, target: '_blank', rel: 'noopener' }, 'Auskunft (druckbare Seite)'), ' · ',
         h('a', { href: `/api/schueler/${s.id}/auskunft.json`, download: '' }, 'Auskunft (JSON)')),

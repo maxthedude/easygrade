@@ -197,3 +197,33 @@ code.pfad { overflow-wrap: anywhere; padding: .1rem .35rem; border-radius: 6px; 
 .status.negativ-viele { color: var(--schlecht); background: var(--fehler-bg); border: 1px solid color-mix(in srgb, var(--schlecht) 45%, transparent); }
 .negativ-warnung { background: var(--fehler-bg); border-color: color-mix(in srgb, var(--schlecht) 45%, transparent); color: var(--schlecht); }
 .negativ-feld { margin: .15rem 0; }
+
+/* Mitarbeit: Übersicht nach Stunden */
+.umschalter { display: inline-flex; }
+.umschalter button { border-radius: 0; }
+.umschalter button:first-child { border-radius: 8px 0 0 8px; }
+.umschalter button:last-child { border-radius: 0 8px 8px 0; margin-left: -1px; }
+.stundentabelle { width: auto; overflow: visible; }
+.stundentabelle th, .stundentabelle td { padding: .4rem .5rem; white-space: nowrap; }
+.stundentabelle .fix { position: sticky; left: 0; z-index: 1; background: var(--flaeche); box-shadow: 1px 0 0 var(--rand); }
+.stundentabelle th.fix { background: var(--flaeche-2); }
+.stundentabelle .stunde { text-align: center; min-width: 3rem; border-left: 1px solid var(--rand); font-weight: 700; }
+.stundentabelle th.stunde { text-transform: none; letter-spacing: 0; }
+.stundentabelle th.stunde button { display: inline-flex; flex-direction: column; align-items: center; text-decoration: none; }
+.stundentabelle .wochentag { font-weight: 500; color: var(--gedaempft); }
+.stundentabelle .summe { border-left: 2px solid var(--rand); }
+.stundentabelle tfoot td { background: var(--flaeche-2); font-size: .85rem; color: var(--gedaempft); border-top: 2px solid var(--rand); border-bottom: none; }
+.stundentabelle td.stunde span + span { margin-left: .25rem; }
+.wert-plus { color: var(--gut); } .wert-mitte { color: var(--mittel); } .wert-minus { color: var(--schlecht); }
+.mit-notiz { text-decoration: underline dotted; text-underline-offset: 3px; cursor: help; }
+@media print {
+  .stundentabelle { font-size: 9pt; }
+  .stundentabelle .fix { position: static; box-shadow: none; }
+}
+.stundennotiz { width: 16rem; }
+.stundennotiz.aktiv { border-color: var(--primaer); background: color-mix(in srgb, var(--primaer) 8%, var(--flaeche)); font-weight: 600; }
+tr.abwesend td { background: var(--flaeche-2); color: var(--gedaempft); }
+tr.abwesend .avatar { opacity: .5; }
+.mitarbeit-knoepfe button:disabled { opacity: .3; cursor: not-allowed; }
+.abwesend-marke { font-size: .75rem; font-weight: 600; color: var(--gedaempft); }
+.stundentabelle td.abwesend { background: var(--flaeche-2); }

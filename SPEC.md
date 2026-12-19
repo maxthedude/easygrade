@@ -27,8 +27,11 @@ Genau eine Person (die Lehrkraft), auf Wunsch abwechselnd auf mehreren eigenen G
 - Ansicht „Mitarbeit“ (Tab, Adresse #heute): Schülerliste der aktuellen Klasse, pro Schüler Buttons `+` / `~` / `–`, ein Klick genügt.
 - Datum wird automatisch gesetzt, kann aber geändert werden (Nachtragen).
 - Optionale Kurznotiz pro Eintrag.
+- Optionale „Notiz für alle“ der Stunde (z. B. „Kontrolle Bsp. 3.12“): wird in jeden Eintrag übernommen, der danach in dieser Stunde erfasst wird; eine eigene Notiz wird angehängt („Kontrolle Bsp. 3.12 – unvollständig“). Bleibt stehen, solange Klasse und Datum gleich bleiben.
 - Letzte Aktion rückgängig machen (Strg+Z bzw. Button).
+- Pro Schüler „abwesend“ für den gewählten Tag ankreuzen (wieder entfernbar). Gespeichert wird nur das Datum, kein Grund. Abwesende Schüler sind ausgegraut; an diesem Tag ist für sie keine Mitarbeit möglich. Abwesenheiten zählen nicht im Notenvorschlag. Die Übersicht nach Stunden zeigt sie („abw.“) und zählt sie je Tag und je Schüler, der Schülerdialog listet sie. Nicht im Klassen-CSV-Export; enthalten in Sicherung und Auskunft; nicht bei „Ins nächste Schuljahr übernehmen“.
 - Pro Schüler eine Übersicht aller Mitarbeitseinträge des Semesters.
+- Übersicht nach Stunden (im Reiter „Mitarbeit“ umschaltbar, Adresse #stunden): Tabelle Schüler × Tage, an denen Mitarbeit eingetragen wurde (chronologisch), je Zelle die Einträge des Tages, Notiz beim Darüberfahren; Fußzeile mit Anzahl je Tag, Spalte mit Summe je Schüler. Zeitraum: 1. Semester, 2. Semester oder ganzes Schuljahr (Semestergrenze wie in der Jahresübersicht), Standard ist das aktuelle Semester. Klick auf einen Tag öffnet die Erfassung mit diesem Datum (Nachtragen). Druckbar.
 
 ### Noten
 - Leistungsfeststellungen anlegen (Art: Schularbeit, Test, Mündlich, Projekt, Sonstiges; Datum; Bezeichnung).
@@ -111,12 +114,12 @@ Eine Leistungsfeststellung kann optional in Aufgaben gegliedert werden. Ohne Auf
 
 ### Export
 - Klasse als CSV (Excel-kompatibel: `;` getrennt, UTF-8 mit BOM): Noten und Mitarbeit-Zusammenfassung. Für Leistungsfeststellungen mit Aufgaben zusätzlich eine Spalte je Aufgabe, dann Gesamtpunkte und Note.
-- Vollständige Sicherung als JSON (alle Daten, inkl. Aufgaben, Punkte, Notenschlüssel, Notenquelle, „fehlt“-Markierungen, Frühwarnungen, Austeilungsdaten und Unterschriften; Format Version 3, ältere Sicherungen der Versionen 1 und 2 werden weiterhin akzeptiert) und Wiederherstellung aus dieser Datei.
-- Auskunft für einen einzelnen Schüler (DSGVO Art. 15): alle gespeicherten Daten zu dieser Person als JSON und als druckbare HTML-Seite, einschließlich der Punkte je Aufgabe, des verwendeten Notenschlüssels, der Frühwarnungen und der unterschriebenen Rückgaben.
+- Vollständige Sicherung als JSON (alle Daten, inkl. Aufgaben, Punkte, Notenschlüssel, Notenquelle, „fehlt“-Markierungen, Frühwarnungen, Austeilungsdaten, Unterschriften und Abwesenheiten; Format Version 4, ältere Sicherungen der Versionen 1 bis 3 werden weiterhin akzeptiert) und Wiederherstellung aus dieser Datei.
+- Auskunft für einen einzelnen Schüler (DSGVO Art. 15): alle gespeicherten Daten zu dieser Person als JSON und als druckbare HTML-Seite, einschließlich der Punkte je Aufgabe, des verwendeten Notenschlüssels, der Frühwarnungen, der unterschriebenen Rückgaben und der Abwesenheiten.
 - Beim Export Hinweis anzeigen, dass die Datei personenbezogene Daten enthält.
 
 ### Löschen
-- Schüler löschen: entfernt den Schüler und ALLE zugehörigen Einträge (Noten, Mitarbeit, Punkte je Aufgabe, „fehlt“-Markierungen, Frühwarnungen, Unterschriften) endgültig (nach Bestätigung).
+- Schüler löschen: entfernt den Schüler und ALLE zugehörigen Einträge (Noten, Mitarbeit, Abwesenheiten, Punkte je Aufgabe, „fehlt“-Markierungen, Frühwarnungen, Unterschriften) endgültig (nach Bestätigung).
 - Leistungsfeststellung löschen (Schaltfläche in der Detailansicht, nach Bestätigung): entfernt sie mit Aufgaben, Punkten, Noten, „fehlt“-Markierungen und Notenschlüssel endgültig (inkl. VACUUM). Die übrigen Leistungsfeststellungen und Schüler bleiben unverändert.
 - Klasse löschen: entfernt Klasse, Schüler, Leistungsfeststellungen mit Aufgaben, Notenschlüsseln und alle Einträge endgültig.
 - Hinweis im Archiv: archivierte Klassen, die älter als die eingestellte Aufbewahrungsfrist sind, werden zum Löschen vorgeschlagen.
@@ -134,7 +137,7 @@ Eine Leistungsfeststellung kann optional in Aufgaben gegliedert werden. Ohne Auf
 ## Datenschutz (nicht verhandelbar)
 1. Der Server bindet ausschließlich an 127.0.0.1.
 2. Keine Anfragen nach außen: keine CDNs, Webfonts, Analytics oder Update-Checks. Content-Security-Policy `default-src 'self'`.
-3. Gespeichert werden nur Vorname, Nachname, Klasse, optional Katalognummer, dazu Noten, Punkte je Aufgabe, Mitarbeit, Frühwarnungen (Daten und Notiz) und das Datum der unterschriebenen Rückgabe. Keine Geburtsdaten, Adressen, Fotos.
+3. Gespeichert werden nur Vorname, Nachname, Klasse, optional Katalognummer, dazu Noten, Punkte je Aufgabe, Mitarbeit, Abwesenheiten (nur Datum, kein Grund), Frühwarnungen (Daten und Notiz) und das Datum der unterschriebenen Rückgabe. Keine Geburtsdaten, Adressen, Fotos.
 4. Echte Daten liegen in einem Datenordner außerhalb des Repos, festgelegt über die Umgebungsvariable NOTEN_DATA_DIR oder in der Oberfläche (siehe „Datenordner“). Ohne beides wird ./dev-data verwendet (nur erfundene Daten). Synchronisierte Ordner nur, wenn sie für Schülerdaten zugelassen sind; die App selbst baut keine Verbindung nach außen auf.
 5. Keine personenbezogenen Daten in Logs, Fehlermeldungen oder Stacktraces.
 6. Endgültiges Löschen heißt endgültig: danach `VACUUM` auf die Datenbank.

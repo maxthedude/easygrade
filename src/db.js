@@ -4,7 +4,7 @@ import { dirname } from 'node:path';
 import { sichereStandardVorlage } from './vorlagen.js';
 
 // Gespeichert werden nur Vorname, Nachname, Klasse, optional Katalognummer,
-// dazu Noten und Mitarbeit (SPEC.md, Datenschutz Punkt 3). Keine weiteren Personenfelder.
+// dazu Noten, Mitarbeit und Abwesenheiten (nur Datum) (SPEC.md, Datenschutz Punkt 3). Keine weiteren Personenfelder.
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS klasse (
   id INTEGER PRIMARY KEY,
@@ -46,6 +46,13 @@ CREATE TABLE IF NOT EXISTS mitarbeit (
   notiz TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_mitarbeit_schueler ON mitarbeit(schueler_id);
+
+-- Abwesend in der Stunde an diesem Tag. Nur das Datum, kein Grund (Datenminimierung).
+CREATE TABLE IF NOT EXISTS abwesenheit (
+  schueler_id INTEGER NOT NULL REFERENCES schueler(id) ON DELETE CASCADE,
+  datum TEXT NOT NULL,
+  PRIMARY KEY (schueler_id, datum)
+);
 
 CREATE TABLE IF NOT EXISTS einstellung (
   schluessel TEXT PRIMARY KEY,

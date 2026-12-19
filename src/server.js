@@ -16,6 +16,7 @@ import * as jahr from './jahresuebersicht.js';
 import * as pkt from './punkte.js';
 import * as vorl from './vorlagen.js';
 import * as fw from './fruehwarnung.js';
+import { mitarbeitNachStunden } from './mitarbeit-uebersicht.js';
 
 const CSP = "default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
 const CSP_AUSKUNFT = "default-src 'none'; style-src 'unsafe-inline'"; // eigenständige, druckbare Seite
@@ -145,6 +146,16 @@ export function createApp(db, { datenordner = null } = {}) {
     // Zusammenfassung je Schüler der Klasse (für die Ansicht „Heute“)
     res.json(repo.listeSchueler(db, id(req.params.id)).map((s) => ({ schuelerId: s.id, summe: leistung.mitarbeitSumme(db, s.id) })));
   });
+  api.put('/abwesenheit', (req, res) => {
+    const { schuelerId, datum, abwesend } = req.body ?? {};
+    leistung.setzeAbwesend(db, { schuelerId, datum, abwesend });
+    res.json({ ok: true });
+  });
+  api.get('/klassen/:id/abwesenheit', (req, res) => res.json(leistung.abwesendAm(db, id(req.params.id), String(req.query.datum ?? heuteIso()))));
+  api.get('/schueler/:id/abwesenheit', (req, res) => res.json(leistung.listeAbwesenheiten(db, id(req.params.id))));
+  api.get('/klassen/:id/mitarbeit/stunden', (req, res) =>
+    res.json(mitarbeitNachStunden(db, id(req.params.id), { zeitraum: req.query.zeitraum === undefined ? undefined : String(req.query.zeitraum) })),
+  );
 
   // Leistungsfeststellungen und Noten
   api.post('/klassen/:id/leistungen', (req, res) => {

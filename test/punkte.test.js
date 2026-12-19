@@ -363,7 +363,7 @@ function mitAllem() {
 test('Sicherung enthält Aufgaben, Punkte, Schlüssel, Quelle, Fehlt und Vorlagen und stellt alles wieder her', () => {
   const { db, klasse, lf } = mitAllem();
   const sicherung = JSON.parse(JSON.stringify(erstelleSicherung(db)));
-  assert.equal(sicherung.version, 3);
+  assert.equal(sicherung.version, 4);
   assert.ok(sicherung.aufgaben.length === 2 && sicherung.punkte.length === 4 && sicherung.fehlt.length === 1 && sicherung.vorlagen.length === 2);
   const neu = openDb(':memory:');
   stelleWiederHer(neu, sicherung);
